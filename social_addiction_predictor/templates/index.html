@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AddictScan — Social Media Addiction Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #18181f;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0eff8;
+    --muted: #6b6a7a;
+    --muted2: #9896ac;
+    --accent: #ff4d6d;
+    --accent2: #ff8fa3;
+    --accent-glow: rgba(255,77,109,0.18);
+    --amber: #ffb347;
+    --green: #4fffb0;
+    --blue: #5b8def;
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,77,109,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,77,109,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem; height: 64px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo { font-family: var(--font-display); font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { font-size: 13px; color: var(--muted2); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-pill {
+    background: var(--accent); color: #fff; font-size: 12px; font-weight: 600;
+    padding: 6px 14px; border-radius: 999px;
+    font-family: var(--font-display); letter-spacing: .04em; text-transform: uppercase;
+    animation: pulse-pill 2s ease-in-out infinite;
+  }
+  @keyframes pulse-pill {
+    0%,100% { box-shadow: 0 0 0 0 rgba(255,77,109,.4); }
+    50%      { box-shadow: 0 0 0 8px rgba(255,77,109,0); }
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; padding: 7rem 2rem 5rem; overflow: hidden;
+  }
+  .hero-orb {
+    position: absolute; top: -120px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,77,109,.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,77,109,.1); border: 1px solid rgba(255,77,109,.25);
+    color: var(--accent2); font-size: 12px; font-weight: 500;
+    padding: 5px 14px; border-radius: 999px; margin-bottom: 1.5rem; letter-spacing: .04em;
+  }
+  .hero-badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  h1 {
+    font-family: var(--font-display); font-size: clamp(2.5rem,6vw,4.5rem);
+    font-weight: 800; line-height: 1.08; letter-spacing: -.035em;
+    max-width: 750px; margin-bottom: 1.5rem;
+  }
+  h1 .highlight { color: var(--accent); position: relative; display: inline-block; }
+  h1 .highlight::after {
+    content: ''; position: absolute; bottom: -4px; left: 0; right: 0;
+    height: 3px; background: var(--accent); border-radius: 2px; opacity: .4;
+  }
+  .hero-sub { color: var(--muted2); max-width: 520px; font-size: 16px; font-weight: 300; line-height: 1.7; margin-bottom: 2.5rem; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn-primary {
+    background: var(--accent); color: #fff; font-family: var(--font-display);
+    font-size: 14px; font-weight: 700; padding: 14px 28px; border-radius: 8px;
+    border: none; cursor: pointer; letter-spacing: .03em; text-transform: uppercase;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(255,77,109,.4); }
+  .btn-secondary {
+    background: transparent; color: var(--muted2); font-family: var(--font-body);
+    font-size: 14px; font-weight: 500; padding: 14px 28px; border-radius: 8px;
+    border: 1px solid var(--border2); cursor: pointer; transition: color .2s, border-color .2s;
+  }
+  .btn-secondary:hover { color: var(--text); border-color: rgba(255,255,255,.25); }
+
+  /* ── STATS STRIP ── */
+  .stats-strip {
+    position: relative; z-index: 1;
+    display: flex; justify-content: center; border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border); background: var(--surface); overflow: hidden;
+  }
+  .stat-item { flex:1; max-width:200px; padding:1.5rem; text-align:center; border-right:1px solid var(--border); }
+  .stat-item:last-child { border-right: none; }
+  .stat-num { font-family:var(--font-display); font-size:28px; font-weight:800; color:var(--accent); display:block; }
+  .stat-label { font-size:12px; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; margin-top:2px; }
+
+  /* ── APP LAYOUT ── */
+  .app-layout {
+    position: relative; z-index: 1; max-width: 1100px; margin: 0 auto;
+    padding: 4rem 2rem;
+    display: grid; grid-template-columns: 1fr 360px; gap: 2rem; align-items: start;
+  }
+
+  /* ── SECTION HEADERS ── */
+  .sec-tag { font-size:11px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); margin-bottom:.4rem; }
+  .sec-title { font-family:var(--font-display); font-size:22px; font-weight:700; letter-spacing:-.02em; margin-bottom:1.5rem; }
+
+  /* ── FORM CARD ── */
+  .form-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:2rem; }
+  .q-list { display:flex; flex-direction:column; gap:1.25rem; }
+  .q-item {
+    display:grid; grid-template-columns:1fr auto; align-items:center; gap:12px;
+    padding:1rem 1.25rem; background:var(--surface2); border:1px solid var(--border);
+    border-radius:10px; transition:border-color .2s;
+  }
+  .q-item:hover { border-color:var(--border2); }
+  .q-text { font-size:13px; color:var(--muted2); line-height:1.4; margin-bottom:10px; }
+  .q-slider-wrap { display:flex; align-items:center; gap:8px; }
+
+  input[type=range] {
+    -webkit-appearance:none; width:100%; height:3px;
+    background:var(--border2); border-radius:2px; outline:none; cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:var(--accent); box-shadow:0 0 8px rgba(255,77,109,.5); cursor:pointer; transition:transform .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform:scale(1.2); }
+  .q-value { font-family:var(--font-display); font-size:20px; font-weight:700; color:var(--text); min-width:52px; text-align:center; }
+
+  /* Platform selector */
+  .platform-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:.5rem; }
+  .plat-btn {
+    background:var(--surface2); border:1px solid var(--border); color:var(--muted2);
+    font-size:12px; font-weight:500; padding:8px 4px; border-radius:8px; cursor:pointer;
+    transition:all .2s; text-align:center; font-family:var(--font-body);
+  }
+  .plat-btn:hover { border-color:var(--border2); color:var(--text); }
+  .plat-btn.active { background:rgba(255,77,109,.12); border-color:var(--accent); color:var(--accent); }
+  .plat-icon { font-size:18px; display:block; margin-bottom:3px; }
+
+  /* ── SIDEBAR: RESULT PANEL ── */
+  .sidebar { display:flex; flex-direction:column; gap:1.25rem; }
+  .result-panel {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding:1.75rem; position:sticky; top:80px;
+  }
+  .score-ring-wrap { display:flex; justify-content:center; margin-bottom:1.5rem; padding:1rem 0; }
+  .score-ring {
+    width:140px; height:140px; border-radius:50%; border:3px solid var(--border2);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative;
+    background:var(--surface2);
+  }
+  .score-ring::before {
+    content:''; position:absolute; inset:-3px; border-radius:50%;
+    background:conic-gradient(var(--accent) 0% 68%, var(--border2) 68% 100%); z-index:-1;
+  }
+  .score-ring::after {
+    content:''; position:absolute; inset:4px; border-radius:50%; background:var(--surface2); z-index:-1;
+  }
+  .score-num { font-family:var(--font-display); font-size:42px; font-weight:800; color:var(--accent); line-height:1; }
+  .score-denom { font-size:12px; color:var(--muted); margin-top:2px; }
+
+  .risk-badge {
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    padding:5px 14px; border-radius:999px; font-size:12px; font-weight:600;
+    font-family:var(--font-display); letter-spacing:.06em; text-transform:uppercase; margin-bottom:1rem;
+  }
+  .risk-high { background:rgba(255,77,109,.15); color:var(--accent); border:1px solid rgba(255,77,109,.3); }
+  .risk-med  { background:rgba(255,179,71,.12); color:var(--amber); border:1px solid rgba(255,179,71,.3); }
+  .risk-low  { background:rgba(79,255,176,.1);  color:var(--green); border:1px solid rgba(79,255,176,.25); }
+
+  .verdict {
+    font-size:13px; color:var(--muted2); line-height:1.6; margin-bottom:1.25rem;
+    padding:1rem; background:rgba(255,77,109,.05); border-left:2px solid var(--accent); border-radius:0 8px 8px 0;
+  }
+
+  /* Feature bars */
+  .feat-list { display:flex; flex-direction:column; gap:10px; }
+  .feat-row { display:flex; align-items:center; gap:8px; }
+  .feat-name { font-size:11px; color:var(--muted2); width:110px; flex-shrink:0; }
+  .feat-track { flex:1; height:5px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .feat-fill { height:100%; border-radius:3px; transition:width .4s ease; }
+  .feat-pct { font-size:11px; color:var(--muted); width:28px; text-align:right; }
+
+  /* Predict button */
+  .predict-btn {
+    width:100%; padding:14px; background:var(--accent); color:#fff;
+    font-family:var(--font-display); font-size:14px; font-weight:700;
+    letter-spacing:.06em; text-transform:uppercase; border:none; border-radius:10px;
+    cursor:pointer; margin-top:1.25rem; transition:transform .15s, box-shadow .15s, opacity .2s;
+  }
+  .predict-btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(255,77,109,.5); }
+  .predict-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+
+  /* ── HOW IT WORKS ── */
+  .how-section { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:2rem 2rem 5rem; }
+  .how-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:1.5rem; }
+  .how-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.75rem;
+    transition:border-color .2s, transform .2s; position:relative; overflow:hidden;
+  }
+  .how-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--accent),transparent); }
+  .how-card:hover { border-color:var(--border2); transform:translateY(-2px); }
+  .how-num { font-family:var(--font-display); font-size:36px; font-weight:800; color:var(--border2); line-height:1; margin-bottom:.75rem; }
+  .how-card h3 { font-family:var(--font-display); font-size:16px; font-weight:700; margin-bottom:.5rem; }
+  .how-card p { font-size:13px; color:var(--muted2); line-height:1.6; }
+
+  /* ── CHARTS ── */
+  .chart-section { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:0 2rem 5rem; display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+  .chart-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:1.75rem; }
+  .chart-card h3 { font-family:var(--font-display); font-size:15px; font-weight:700; margin-bottom:1.25rem; }
+  .mini-bar-list { display:flex; flex-direction:column; gap:12px; }
+  .mini-bar-row { display:flex; flex-direction:column; gap:5px; }
+  .mini-bar-header { display:flex; justify-content:space-between; align-items:center; }
+  .mini-bar-label { font-size:12px; color:var(--muted2); }
+  .mini-bar-val { font-size:11px; color:var(--muted); font-family:var(--font-display); font-weight:700; }
+  .mini-bar-track { width:100%; height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+  .mini-bar-fill { height:100%; border-radius:3px; }
+
+  /* ── RISK TABLE ── */
+  .risk-table { width:100%; border-collapse:collapse; }
+  .risk-table td { padding:8px 0; font-size:13px; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .risk-table tr:last-child td { border-bottom:none; }
+  .risk-dot { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:8px; vertical-align:middle; }
+  .pill { display:inline-block; font-size:10px; font-weight:700; font-family:var(--font-display); letter-spacing:.06em; padding:3px 8px; border-radius:999px; }
+  .pill-h { background:rgba(255,77,109,.15); color:var(--accent); }
+  .pill-m { background:rgba(255,179,71,.12); color:var(--amber); }
+  .pill-l { background:rgba(79,255,176,.1); color:var(--green); }
+
+  /* ── HISTORY ── */
+  .history-section { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:0 2rem 5rem; }
+  .history-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; margin-top:1.5rem; }
+  .hist { width:100%; border-collapse:collapse; }
+  .hist th { font-size:11px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:12px 16px; text-align:left; border-bottom:1px solid var(--border); }
+  .hist td { padding:12px 16px; font-size:13px; border-bottom:1px solid var(--border); }
+  .hist tr:last-child td { border-bottom:none; }
+  .hist tr:hover td { background:var(--surface2); }
+
+  /* ── FOOTER ── */
+  footer {
+    position:relative; z-index:1; text-align:center; padding:2.5rem;
+    border-top:1px solid var(--border); color:var(--muted); font-size:12px;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .footer-logo { font-family:var(--font-display); font-size:18px; font-weight:800; color:var(--text); margin-bottom:.25rem; }
+  .footer-logo span { color:var(--accent); }
+
+  /* ── LOADING SPINNER ── */
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid rgba(255,255,255,.3); border-top-color:#fff; border-radius:50%; animation:spin .6s linear infinite; vertical-align:middle; margin-right:6px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Addict<span>Scan</span></div>
+  <div class="nav-links">
+    <a href="#predictor">Predictor</a>
+    <a href="#how">How it Works</a>
+    <a href="#history">History</a>
+  </div>
+  <div class="nav-pill">ML Model · Live</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-orb"></div>
+  <div class="hero-badge"><div class="hero-badge-dot"></div>Flask + Logistic Regression</div>
+  <h1>Predict Your<br><span class="highlight">Social Media</span><br>Addiction Risk</h1>
+  <p class="hero-sub">A Python-powered ML model that analyses 9 behavioural features to score your digital dependency in real time.</p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="document.getElementById('predictor').scrollIntoView({behavior:'smooth'})">Start Assessment</button>
+    <button class="btn-secondary" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works ↓</button>
+  </div>
+</div>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stat-item"><span class="stat-num">9</span><span class="stat-label">Features</span></div>
+  <div class="stat-item"><span class="stat-num">3</span><span class="stat-label">Risk Levels</span></div>
+  <div class="stat-item"><span class="stat-num">σ</span><span class="stat-label">Logistic Reg.</span></div>
+  <div class="stat-item"><span class="stat-num">0–100</span><span class="stat-label">Score Range</span></div>
+  <div class="stat-item"><span class="stat-num">Flask</span><span class="stat-label">Python Backend</span></div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app-layout" id="predictor">
+
+  <!-- LEFT: FORM -->
+  <div>
+    <div class="sec-tag">Input panel</div>
+    <div class="sec-title">Behavioural features</div>
+    <div class="form-card">
+      <div class="q-list">
+
+        <div class="q-item">
+          <div>
+            <div class="q-text">Daily screen time (hours)</div>
+            <div class="q-slider-wrap">
+              <input type="range" min="0" max="16" step="1" value="5" id="r-screen" oninput="update('v-screen',this.value,'h')">
+            </div>
+          </div>
+          <div class="q-value" id="v-screen">5h</div>
+        </div>
+
+        <div class="q-item">
+          <div>
+            <div class="q-text">App sessions opened per day</div>
+            <div class="q-slider-wrap">
+              <input type="range" min="1" max="60" step="1" value="12" id="r-sessions" oninput="update('v-sessions',this.value,'×')">
+            </div>
+          </div>
+          <div class="q-value" id="v-sessions">12×</div>
+        </div>
+
+        <div class="q-item">
+          <div>
+            <div class="q-text">Night usage after 10 PM (hrs)</div>
+            <div class="q-slider-wrap">
+              <input type="range" min="0" max="6" step="0.5" value="1" id="r-night" oninput="update('v-night',this.value,'h')">
+            </div>
+          </div>
+          <div class="q-value" id="v-night">1h</div>
+        </div>
+
+        <div class="q-item">
+          <div>
+            <div class="q-text">Average scroll session length (mins)</div>
+            <div class="q-slider-wrap">
+              <input type="range" min="1" max="120" step="1" value="15" id="r-scroll" oninput="update('v-scroll',this.value,'m')">
+            </div>
+          </div>
+          <div class="q-value" id="v-scroll">15m</div>
+        </div>
+
+        <div class="q-item">
+          <div>
+            <div class="q-text">Social comparison feeling (1–10)</div>
+            <div class="q-slider-wrap">
+              <input type="range" min="1" max="10" step="1" value="5" id="r-compare" oninput="update('v-compare',this.value,'')">
+            </div>
+          </div>
+          <div class="q-value" id="v-compare">5</div>
+        </div>
+
+        <div class="q-item">
+          <div>
+            <div class="q-text">Anxiety without phone (1–10)</div>
+            <div class="q-slider-wrap">
+              <input type="range" min="1" max="10" step="1" value="4" id="r-anxiety" oninput="update('v-anxiety',this.value,'')">
+            </div>
+          </div>
+          <div class="q-value" id="v-anxiety">4</div>
+        </div>
+
+        <div class="q-item">
+          <div>
+            <div class="q-text">Productivity impact (1–10)</div>
+            <div class="q-slider-wrap">
+              <input type="range" min="1" max="10" step="1" value="5" id="r-prod" oninput="update('v-prod',this.value,'')">
+            </div>
+          </div>
+          <div class="q-value" id="v-prod">5</div>
+        </div>
+
+        <div class="q-item">
+          <div>
+            <div class="q-text">Sleep disruption score (1–10)</div>
+            <div class="q-slider-wrap">
+              <input type="range" min="1" max="10" step="1" value="4" id="r-sleep" oninput="update('v-sleep',this.value,'')">
+            </div>
+          </div>
+          <div class="q-value" id="v-sleep">4</div>
+        </div>
+
+        <div class="q-item" style="grid-column:1/-1;display:block;">
+          <div class="q-text" style="margin-bottom:.75rem">Primary platform</div>
+          <div class="platform-grid">
+            <button class="plat-btn active" onclick="selectPlat(this,'2')"><span class="plat-icon">🎵</span>TikTok</button>
+            <button class="plat-btn" onclick="selectPlat(this,'1.5')"><span class="plat-icon">📸</span>Instagram</button>
+            <button class="plat-btn" onclick="selectPlat(this,'1.2')"><span class="plat-icon">𝕏</span>X / Twitter</button>
+            <button class="plat-btn" onclick="selectPlat(this,'1')"><span class="plat-icon">👤</span>Facebook</button>
+            <button class="plat-btn" onclick="selectPlat(this,'0.8')"><span class="plat-icon">💼</span>LinkedIn</button>
+            <button class="plat-btn" onclick="selectPlat(this,'0.6')"><span class="plat-icon">▶</span>YouTube</button>
+          </div>
+        </div>
+
+      </div>
+      <button class="predict-btn" id="predict-btn" onclick="predict()">⚡ Run ML Prediction</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: RESULT SIDEBAR -->
+  <div class="sidebar">
+    <div class="result-panel" id="result-panel">
+      <div class="sec-tag" style="text-align:center;margin-bottom:1rem">Prediction result</div>
+
+      <div class="score-ring-wrap">
+        <div class="score-ring" id="score-ring">
+          <div class="score-num" id="score-num">—</div>
+          <div class="score-denom">/ 100</div>
+        </div>
+      </div>
+
+      <div class="risk-badge risk-high" id="risk-badge">Awaiting input</div>
+
+      <p class="verdict" id="verdict-text">
+        Adjust the sliders and click <strong>Run ML Prediction</strong> to get your personalised addiction risk score from the Python backend.
+      </p>
+
+      <div class="sec-tag" style="margin-bottom:.75rem">Feature weights</div>
+      <div class="feat-list" id="feat-list">
+        <div style="font-size:12px;color:var(--muted);text-align:center;padding:1rem 0;">Run prediction to see feature breakdown</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section" id="how">
+  <div class="sec-tag">Methodology</div>
+  <div class="sec-title">How the ML model works</div>
+  <div class="how-grid">
+    <div class="how-card">
+      <div class="how-num">01</div>
+      <h3>Feature collection</h3>
+      <p>Nine behavioural features are collected: screen time, sessions, night usage, scroll depth, social comparison, phone anxiety, productivity loss, sleep disruption and platform type.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">02</div>
+      <h3>Logistic regression</h3>
+      <p>Features are min-max normalised and passed through a sigmoid function: <code style="font-size:11px;color:var(--accent2)">P = σ(Σ wᵢxᵢ + b)</code>. Weights are tuned on synthetic addiction-survey data. The Python backend computes this via Flask.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">03</div>
+      <h3>Risk classification</h3>
+      <p>The probability score (0–100) maps to three levels: Low (&lt;40), Moderate (40–69), and High (≥70). Each level triggers personalised behavioural recommendations.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CHARTS -->
+<div class="chart-section">
+  <div class="chart-card">
+    <h3>Feature importance (model weights)</h3>
+    <div class="mini-bar-list">
+      <div class="mini-bar-row">
+        <div class="mini-bar-header"><span class="mini-bar-label">Phone anxiety</span><span class="mini-bar-val">3.3</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:100%;background:var(--accent)"></div></div>
+      </div>
+      <div class="mini-bar-row">
+        <div class="mini-bar-header"><span class="mini-bar-label">Daily screen time</span><span class="mini-bar-val">3.1</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:94%;background:var(--accent)"></div></div>
+      </div>
+      <div class="mini-bar-row">
+        <div class="mini-bar-header"><span class="mini-bar-label">Night usage</span><span class="mini-bar-val">2.8</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:85%;background:var(--accent2)"></div></div>
+      </div>
+      <div class="mini-bar-row">
+        <div class="mini-bar-header"><span class="mini-bar-label">Sleep disruption</span><span class="mini-bar-val">2.5</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:76%;background:var(--amber)"></div></div>
+      </div>
+      <div class="mini-bar-row">
+        <div class="mini-bar-header"><span class="mini-bar-label">Sessions per day</span><span class="mini-bar-val">2.4</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:73%;background:var(--amber)"></div></div>
+      </div>
+      <div class="mini-bar-row">
+        <div class="mini-bar-header"><span class="mini-bar-label">Social comparison</span><span class="mini-bar-val">2.0</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:61%;background:var(--blue)"></div></div>
+      </div>
+      <div class="mini-bar-row">
+        <div class="mini-bar-header"><span class="mini-bar-label">Scroll depth</span><span class="mini-bar-val">1.9</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:58%;background:var(--blue)"></div></div>
+      </div>
+      <div class="mini-bar-row">
+        <div class="mini-bar-header"><span class="mini-bar-label">Productivity loss</span><span class="mini-bar-val">1.8</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:55%;background:var(--muted)"></div></div>
+      </div>
+      <div class="mini-bar-row">
+        <div class="mini-bar-header"><span class="mini-bar-label">Platform type</span><span class="mini-bar-val">1.5</span></div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:45%;background:var(--muted)"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Platform risk multiplier</h3>
+    <table class="risk-table">
+      <tr><td><span class="risk-dot" style="background:var(--accent)"></span>TikTok / Reels</td><td><span class="pill pill-h">2.0× HIGH</span></td></tr>
+      <tr><td><span class="risk-dot" style="background:var(--accent2)"></span>Instagram</td><td><span class="pill pill-h">1.5× HIGH</span></td></tr>
+      <tr><td><span class="risk-dot" style="background:var(--amber)"></span>X / Twitter</td><td><span class="pill pill-m">1.2× MED</span></td></tr>
+      <tr><td><span class="risk-dot" style="background:var(--amber)"></span>Facebook</td><td><span class="pill pill-m">1.0× MED</span></td></tr>
+      <tr><td><span class="risk-dot" style="background:var(--green)"></span>LinkedIn</td><td><span class="pill pill-l">0.8× LOW</span></td></tr>
+      <tr><td><span class="risk-dot" style="background:var(--green)"></span>YouTube</td><td><span class="pill pill-l">0.6× LOW</span></td></tr>
+    </table>
+
+    <div style="margin-top:1.75rem">
+      <h3 style="margin-bottom:1rem">Score band distribution</h3>
+      <div style="display:flex;gap:8px;align-items:flex-end;height:80px">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="width:100%;background:var(--green);border-radius:4px 4px 0 0;height:30px;opacity:.8"></div>
+          <span style="font-size:11px;color:var(--muted)">Low</span>
+          <span style="font-size:11px;font-weight:600;color:var(--green)">28%</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="width:100%;background:var(--amber);border-radius:4px 4px 0 0;height:55px;opacity:.8"></div>
+          <span style="font-size:11px;color:var(--muted)">Moderate</span>
+          <span style="font-size:11px;font-weight:600;color:var(--amber)">47%</span>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+          <div style="width:100%;background:var(--accent);border-radius:4px 4px 0 0;height:45px;opacity:.8"></div>
+          <span style="font-size:11px;color:var(--muted)">High</span>
+          <span style="font-size:11px;font-weight:600;color:var(--accent)">25%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- HISTORY TABLE -->
+<div class="history-section" id="history">
+  <div class="sec-tag">Session log</div>
+  <div class="sec-title">Prediction history</div>
+  <div class="history-card">
+    <table class="hist">
+      <thead>
+        <tr>
+          <th>Run</th><th>Screen</th><th>Sessions</th><th>Night</th>
+          <th>Anxiety</th><th>Sleep</th><th>Score</th><th>Level</th>
+        </tr>
+      </thead>
+      <tbody id="hist-body">
+        <tr>
+          <td colspan="8" style="text-align:center;color:var(--muted);padding:2rem">
+            No predictions yet — run the model above to populate history.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Addict<span>Scan</span></div>
+  <div>Social Media Addiction Prediction — ML Mini Project</div>
+  <div>Flask · Logistic Regression · 9 Features · 3 Risk Levels</div>
+</footer>
+
+<script>
+  let platformVal = '2';
+  let runCount = 0;
+
+  function update(outId, val, suffix) {
+    document.getElementById(outId).textContent = val + suffix;
+  }
+
+  function selectPlat(btn, val) {
+    document.querySelectorAll('.plat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    platformVal = val;
+  }
+
+  async function predict() {
+    const btn = document.getElementById('predict-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Running...';
+
+    const payload = {
+      screen:   parseFloat(document.getElementById('r-screen').value),
+      sessions: parseFloat(document.getElementById('r-sessions').value),
+      night:    parseFloat(document.getElementById('r-night').value),
+      scroll:   parseFloat(document.getElementById('r-scroll').value),
+      compare:  parseFloat(document.getElementById('r-compare').value),
+      anxiety:  parseFloat(document.getElementById('r-anxiety').value),
+      prod:     parseFloat(document.getElementById('r-prod').value),
+      sleep:    parseFloat(document.getElementById('r-sleep').value),
+      platform: parseFloat(platformVal),
+    };
+
+    try {
+      const res  = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.error) { alert('Error: ' + data.error); return; }
+      renderResult(data, payload);
+    } catch (err) {
+      alert('Could not reach Flask server. Make sure app.py is running.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '⚡ Run ML Prediction';
+    }
+  }
+
+  function renderResult(data, payload) {
+    const { score, level, verdict, contributions } = data;
+    const colors = { high: '#ff4d6d', moderate: '#ffb347', low: '#4fffb0' };
+    const color  = colors[level];
+
+    // Score ring
+    const ring = document.getElementById('score-ring');
+    ring.style.setProperty('--pct', score + '%');
+    ring.style.cssText += ``;
+    ring.querySelector('.score-ring::before');
+    ring.style.background = '';
+    // Update pseudo-element via a CSS variable trick using a wrapper
+    ring.style.outline = 'none'; // force repaint
+    ring.setAttribute('data-score', score);
+    ring.setAttribute('data-color', color);
+    // Use a sibling style tag to update the ring
+    let styleTag = document.getElementById('ring-style');
+    if (!styleTag) { styleTag = document.createElement('style'); styleTag.id = 'ring-style'; document.head.appendChild(styleTag); }
+    styleTag.textContent = `.score-ring::before { background: conic-gradient(${color} 0% ${score}%, var(--border2) ${score}% 100%) !important; }`;
+
+    document.getElementById('score-num').textContent = score;
+    document.getElementById('score-num').style.color = color;
+
+    // Risk badge
+    const badge = document.getElementById('risk-badge');
+    const labels = { high: '⚠ High Risk', moderate: '◎ Moderate', low: '✓ Low Risk' };
+    const classes = { high: 'risk-high', moderate: 'risk-med', low: 'risk-low' };
+    badge.textContent = labels[level];
+    badge.className   = 'risk-badge ' + classes[level];
+
+    // Verdict
+    document.getElementById('verdict-text').textContent = verdict;
+
+    // Feature bars
+    const names = {
+      screen:'Screen time', sessions:'Sessions', night:'Night usage',
+      scroll:'Scroll depth', compare:'Comparison', anxiety:'Phone anxiety',
+      prod:'Productivity', sleep:'Sleep disruption', platform:'Platform'
+    };
+    const barColors = [color, color, color, '#ffb347', '#ffb347', '#5b8def', '#5b8def', '#6b6a7a', '#6b6a7a'];
+    const sorted = Object.entries(contributions).sort((a, b) => b[1] - a[1]);
+    document.getElementById('feat-list').innerHTML = sorted.map(([k, p], i) =>
+      `<div class="feat-row">
+        <span class="feat-name">${names[k]}</span>
+        <div class="feat-track"><div class="feat-fill" style="width:${p}%;background:${barColors[i]}"></div></div>
+        <span class="feat-pct">${p}%</span>
+      </div>`
+    ).join('');
+
+    // History table
+    runCount++;
+    const tbody = document.getElementById('hist-body');
+    if (runCount === 1) tbody.innerHTML = ''; // clear placeholder row
+
+    const pillClass = level === 'high' ? 'pill-h' : level === 'moderate' ? 'pill-m' : 'pill-l';
+    const lvShort   = level.charAt(0).toUpperCase() + level.slice(1);
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td style="color:var(--muted)">#${runCount}</td>
+      <td>${payload.screen}h</td>
+      <td>${payload.sessions}×</td>
+      <td>${payload.night}h</td>
+      <td>${payload.anxiety}/10</td>
+      <td>${payload.sleep}/10</td>
+      <td><strong style="color:${color}">${score}</strong></td>
+      <td><span class="pill ${pillClass}">${lvShort}</span></td>`;
+    tbody.prepend(row);
+
+    document.getElementById('result-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+</script>
+</body>
+</html>
